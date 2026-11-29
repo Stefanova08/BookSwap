@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using BookSwap.Data;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BookSwap.Models
@@ -37,5 +38,8 @@ namespace BookSwap.Models
         [Display(Name = "City")]
         public int CityId { get; set; }
         public City City { get; set; } = null!;
+
+        public string? SellerId { get; set; }
+        public ApplicationUser? Seller { get; set; }
     }
 }

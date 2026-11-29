@@ -40,6 +40,12 @@ namespace BookSwap.Data
                 new City { Id = 1, Name = "Sofia" },
                 new City { Id = 2, Name = "Plovdiv" }
             );
+
+            modelBuilder.Entity<Book>()
+                .HasOne(b => b.Seller)
+                .WithMany()
+                .HasForeignKey(b => b.SellerId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
