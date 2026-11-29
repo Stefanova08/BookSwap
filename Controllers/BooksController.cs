@@ -1,10 +1,14 @@
-﻿using BookSwap.Models;
+﻿using System.Security.Claims;
+using BookSwap.Infrastructure;
+using BookSwap.Models;
 using BookSwap.Services;
 using BookSwap.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookSwap.Controllers
 {
+    [Authorize]
     public class BooksController : Controller
     {
         private readonly IBookService _bookService;
@@ -14,12 +18,14 @@ namespace BookSwap.Controllers
             _bookService = bookService;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             var books = await _bookService.GetAllAsync();
             return View(books);
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
             var book = await _bookService.GetByIdAsync(id);
@@ -57,7 +63,8 @@ namespace BookSwap.Controllers
                 Description = model.Description,
                 ImageUrl = model.ImageUrl,
                 CategoryId = model.CategoryId,
-                CityId = model.CityId
+                CityId = model.CityId,
+                SellerId = GetUserId()
             };
 
             await _bookService.AddAsync(book);
@@ -71,6 +78,11 @@ namespace BookSwap.Controllers
             if (book == null)
             {
                 return NotFound();
+            }
+
+            if (!CanManage(book))
+            {
+                return Forbid();
             }
 
             var model = new BookFormViewModel
@@ -93,16 +105,21 @@ namespace BookSwap.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, BookFormViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                await LoadDropdownsAsync(model);
-                return View(model);
-            }
-
             var book = await _bookService.GetByIdAsync(id);
             if (book == null)
             {
                 return NotFound();
+            }
+
+            if (!CanManage(book))
+            {
+                return Forbid();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadDropdownsAsync(model);
+                return View(model);
             }
 
             book.Title = model.Title;
@@ -126,6 +143,12 @@ namespace BookSwap.Controllers
             {
                 return NotFound();
             }
+
+            if (!CanManage(book))
+            {
+                return Forbid();
+            }
+
             return View(book);
         }
 
@@ -133,8 +156,29 @@ namespace BookSwap.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            var book = await _bookService.GetByIdAsync(id);
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManage(book))
+            {
+                return Forbid();
+            }
+
             await _bookService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        private string? GetUserId()
+        {
+            return User.FindFirstValue(ClaimTypes.NameIdentifier);
+        }
+
+        private bool CanManage(Book book)
+        {
+            return book.SellerId == GetUserId() || User.IsInRole(RoleSeeder.AdminRole);
         }
 
         private async Task LoadDropdownsAsync(BookFormViewModel model)

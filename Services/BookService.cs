@@ -27,6 +27,7 @@ namespace BookSwap.Services
             return await _context.Books
                 .Include(b => b.Category)
                 .Include(b => b.City)
+                .Include(b => b.Seller)
                 .FirstOrDefaultAsync(b => b.Id == id);
         }
 
@@ -67,6 +68,7 @@ namespace BookSwap.Services
                 .OrderBy(c => c.Name)
                 .ToListAsync();
         }
+
         public async Task<IEnumerable<Book>> GetLatestAsync(int count)
         {
             return await _context.Books
