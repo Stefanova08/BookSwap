@@ -41,5 +41,7 @@ namespace BookSwap.Models
 
         public string? SellerId { get; set; }
         public ApplicationUser? Seller { get; set; }
+
+        public BookStatus Status { get; set; } = BookStatus.Available;
     }
 }
