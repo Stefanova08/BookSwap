@@ -43,13 +43,16 @@ namespace BookSwap.Services
 
         public async Task<IEnumerable<Book>> GetUserFavoritesAsync(string userId)
         {
-            return await _context.Favorites
+            var favorites = await _context.Favorites
                 .Where(f => f.UserId == userId)
+                .Include(f => f.Book)
+                    .ThenInclude(b => b.Category)
+                .Include(f => f.Book)
+                    .ThenInclude(b => b.City)
                 .OrderByDescending(f => f.AddedOn)
-                .Select(f => f.Book)
-                .Include(b => b.Category)
-                .Include(b => b.City)
                 .ToListAsync();
+
+            return favorites.Select(f => f.Book);
         }
 
         public async Task<HashSet<int>> GetFavoriteBookIdsAsync(string userId)

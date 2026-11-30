@@ -1,0 +1,41 @@
+﻿@model IEnumerable<BookSwap.Models.Book>
+
+@{
+    ViewData["Title"] = "My Favorites";
+}
+
+<h1 class="mb-4">My Favorites</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You don't have any favorite books yet.
+        <a asp-controller="Books" asp-action="Index">Browse books</a> and click ♡ to save them here.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @foreach (var book in Model)
+        {
+            <div class="col favorite-card">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(book.ImageUrl))
+                    {
+                        <img src="@book.ImageUrl" class="card-img-top" alt="@book.Title" style="height: 220px; object-fit: cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@book.Title</h5>
+                        <p class="card-text text-muted mb-1">@book.Author</p>
+                        <p class="card-text mb-1">@book.Category.Name · @book.City.Name</p>
+                        <p class="card-text fw-bold">@book.Price.ToString("0.00") лв.</p>
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+                        <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-primary btn-sm">Details</a>
+                        <partial name="_FavoriteButton" model="book.Id" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
