@@ -1,0 +1,16 @@
+﻿@model int
+
+@{
+    var favoriteIds = ViewBag.FavoriteIds as HashSet<int>;
+    var isFavorite = favoriteIds != null && favoriteIds.Contains(Model);
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <button type="button"
+            class="btn btn-outline-danger btn-sm favorite-btn"
+            data-book-id="@Model"
+            title="@(isFavorite ? "Remove from favorites" : "Add to favorites")">
+        <span class="favorite-icon">@(isFavorite ? "♥" : "♡")</span>
+    </button>
+}

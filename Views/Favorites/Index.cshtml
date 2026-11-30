@@ -28,7 +28,7 @@ else
                         <h5 class="card-title">@book.Title</h5>
                         <p class="card-text text-muted mb-1">@book.Author</p>
                         <p class="card-text mb-1">@book.Category.Name · @book.City.Name</p>
-                        <p class="card-text fw-bold">@book.Price.ToString("0.00") лв.</p>
+                        <p class="card-text fw-bold">@book.Price.ToString("0.00") €.</p>
                     </div>
                     <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
                         <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-primary btn-sm">Details</a>

@@ -14,9 +14,9 @@
             <span class="badge bg-light text-dark border">@Model.City.Name</span>
             <p class="fw-bold fs-5 mt-3 mb-0">@Model.Price.ToString("0.00") €</p>
         </div>
-        <div class="card-footer bg-transparent border-0">
-            <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id"
-               class="btn btn-outline-primary btn-sm">Details</a>
+        <div class="d-flex justify-content-between align-items-center">
+            <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">Details</a>
+            <partial name="_FavoriteButton" model="Model.Id" />
         </div>
     </div>
 </div>
