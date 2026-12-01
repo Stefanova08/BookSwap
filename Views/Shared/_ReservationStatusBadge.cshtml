@@ -1,0 +1,17 @@
+﻿@model BookSwap.Models.ReservationStatus
+
+@switch (Model)
+{
+    case BookSwap.Models.ReservationStatus.Pending:
+        <span class="badge bg-warning text-dark">Pending</span>
+        break;
+    case BookSwap.Models.ReservationStatus.Accepted:
+        <span class="badge bg-success">Accepted</span>
+        break;
+    case BookSwap.Models.ReservationStatus.Rejected:
+        <span class="badge bg-danger">Rejected</span>
+        break;
+    case BookSwap.Models.ReservationStatus.Cancelled:
+        <span class="badge bg-secondary">Cancelled</span>
+        break;
+}

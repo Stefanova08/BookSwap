@@ -1,0 +1,137 @@
+﻿@model BookSwap.ViewModels.MyReservationsViewModel
+@using BookSwap.Models
+
+@{
+    ViewData["Title"] = "My Reservations";
+}
+
+<h1 class="mb-4">My Reservations</h1>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#buyer" type="button" role="tab">
+            Books I reserved <span class="badge bg-secondary">@Model.AsBuyer.Count()</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#seller" type="button" role="tab">
+            Requests for my books
+            <span class="badge bg-warning text-dark">@Model.AsSeller.Count(r => r.Status == ReservationStatus.Pending)</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    @* ---------- As buyer ---------- *@
+    <div class="tab-pane fade show active" id="buyer" role="tabpanel">
+        @if (!Model.AsBuyer.Any())
+        {
+            <div class="alert alert-info">
+                You haven't reserved any books yet.
+                <a asp-controller="Books" asp-action="Index">Browse books</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Price</th>
+                            <th>City</th>
+                            <th>Reserved on</th>
+                            <th>Status</th>
+                            <th>Seller contact</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.AsBuyer)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Books" asp-action="Details" asp-route-id="@r.BookId">@r.Book.Title</a>
+                                </td>
+                                <td>@r.Book.Price.ToString("0.00") €</td>
+                                <td>@r.Book.City.Name</td>
+                                <td>@r.CreatedOn.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td><partial name="_ReservationStatusBadge" model="r.Status" /></td>
+                                <td>
+                                    @if (r.Status == ReservationStatus.Accepted && r.Book.Seller != null)
+                                    {
+                                        <a href="mailto:@r.Book.Seller.Email">@r.Book.Seller.Email</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Visible after acceptance</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (r.Status == ReservationStatus.Pending)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@r.Id" method="post"
+                                              onsubmit="return confirm('Cancel this reservation?');">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cancel</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    @* ---------- As seller ---------- *@
+    <div class="tab-pane fade" id="seller" role="tabpanel">
+        @if (!Model.AsSeller.Any())
+        {
+            <div class="alert alert-info">Nobody has reserved your books yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Buyer</th>
+                            <th>Message</th>
+                            <th>Reserved on</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.AsSeller)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Books" asp-action="Details" asp-route-id="@r.BookId">@r.Book.Title</a>
+                                </td>
+                                <td><a href="mailto:@r.Buyer.Email">@r.Buyer.Email</a></td>
+                                <td>@(r.Message ?? "-")</td>
+                                <td>@r.CreatedOn.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td><partial name="_ReservationStatusBadge" model="r.Status" /></td>
+                                <td class="text-nowrap">
+                                    @if (r.Status == ReservationStatus.Pending)
+                                    {
+                                        <form asp-action="Accept" asp-route-id="@r.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                                        </form>
+                                        <form asp-action="Reject" asp-route-id="@r.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Reject this reservation?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
