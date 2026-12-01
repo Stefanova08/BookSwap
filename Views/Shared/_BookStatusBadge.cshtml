@@ -1,0 +1,14 @@
+﻿@model BookSwap.Models.BookStatus
+
+@switch (Model)
+{
+    case BookSwap.Models.BookStatus.Available:
+        <span class="badge bg-success">Available</span>
+        break;
+    case BookSwap.Models.BookStatus.Reserved:
+        <span class="badge bg-warning text-dark">Reserved</span>
+        break;
+    case BookSwap.Models.BookStatus.Sold:
+        <span class="badge bg-secondary">Sold</span>
+        break;
+}

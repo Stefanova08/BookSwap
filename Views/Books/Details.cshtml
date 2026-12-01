@@ -40,5 +40,6 @@
     <partial name="_FavoriteButton" model="Model.Id" />
     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
     <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+    <partial name="_ReserveSection" model="Model" />
     <a asp-action="Index" class="btn btn-secondary">Back to list</a>
 </div>

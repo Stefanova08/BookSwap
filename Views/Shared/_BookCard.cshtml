@@ -12,6 +12,7 @@
             <p class="card-text text-muted mb-2">@Model.Author</p>
             <span class="badge bg-secondary">@Model.Category.Name</span>
             <span class="badge bg-light text-dark border">@Model.City.Name</span>
+            <partial name="_BookStatusBadge" model="Model.Status" />
             <p class="fw-bold fs-5 mt-3 mb-0">@Model.Price.ToString("0.00") €</p>
         </div>
         <div class="d-flex justify-content-between align-items-center">
