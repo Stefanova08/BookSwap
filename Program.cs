@@ -23,6 +23,7 @@ builder.Services
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
