@@ -8,13 +8,15 @@
 
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
     <div class="col">
-        <div class="card text-center h-100">
-            <div class="card-body">
+         <a asp-area="" asp-controller="Books" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card text-center h-100 shadow-sm">
+            <div class="card-body"> 
                 <div class="display-6">@Model.TotalBooks</div>
                 <div class="text-muted">Books</div>
                 <small class="text-success">@Model.AvailableBooks available</small>
             </div>
         </div>
+        </a>
     </div>
     <div class="col">
         <div class="card text-center h-100">
@@ -33,11 +35,15 @@
         </div>
     </div>
     <div class="col">
-        <div class="card text-center h-100 @(Model.OpenReports > 0 ? "border-danger" : "")">
+        <a asp-area="Admin" asp-controller="Reports" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card text-center h-100 shadow-sm @(Model.OpenReports > 0 ? "border-danger" : "")">
             <div class="card-body">
                 <div class="display-6 @(Model.OpenReports > 0 ? "text-danger" : "")">@Model.OpenReports</div>
                 <div class="text-muted">Open reports</div>
+                    <small class="text-primary">Manage →</small>
             </div>
         </div>
+        </a>
     </div>
+  
 </div>

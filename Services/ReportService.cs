@@ -52,6 +52,7 @@ namespace BookSwap.Services
         {
             var query = _context.Reports
                 .Include(r => r.Book)
+                 .ThenInclude(b => b.Seller)
                 .Include(r => r.Reporter)
                 .AsQueryable();
 

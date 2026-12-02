@@ -1,0 +1,77 @@
+﻿@model IEnumerable<BookSwap.Models.Report>
+
+@{
+	ViewData["Title"] = "Reports";
+	var showAll = ViewBag.ShowAll is bool b && b;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Reports</h1>
+    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to dashboard</a>
+</div>
+
+<div class="btn-group mb-3">
+    <a asp-action="Index" asp-route-showAll="false" class="btn btn-sm @(showAll ? "btn-outline-primary" : "btn-primary")">Open</a>
+    <a asp-action="Index" asp-route-showAll="true" class="btn btn-sm @(showAll ? "btn-primary" : "btn-outline-primary")">All</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">There are no reports to review.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Listing</th>
+                    <th>Seller</th>
+                    <th>Reported by</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var report in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-area="" asp-controller="Books" asp-action="Details" asp-route-id="@report.BookId" target="_blank">
+                                @report.Book.Title
+                            </a>
+                        </td>
+                        <td>@(report.Book.Seller?.Email ?? "—")</td>
+                        <td>@report.Reporter.Email</td>
+                        <td style="max-width: 320px;">@report.Reason</td>
+                        <td class="text-nowrap">@report.CreatedOn.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (report.IsResolved)
+                            {
+                                <span class="badge bg-secondary">Resolved</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Open</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            @if (!report.IsResolved)
+                            {
+                                <form asp-action="Dismiss" asp-route-id="@report.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Dismiss</button>
+                                </form>
+                                <form asp-action="DeleteListing" asp-route-bookId="@report.BookId" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this listing permanently?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete listing</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
