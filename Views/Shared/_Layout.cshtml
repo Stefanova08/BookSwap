@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="~/BookSwap.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @Html.AntiForgeryToken()
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
@@ -30,7 +31,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Books" asp-action="Create">Sell a book</a>
-                        
+                        </li>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
@@ -55,5 +56,5 @@
     <script src="~/js/favorites.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-@Html.AntiForgeryToken()
+
 </html>

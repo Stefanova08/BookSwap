@@ -1,0 +1,43 @@
+﻿@model BookSwap.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h1 class="mb-4">Admin Dashboard</h1>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@Model.TotalBooks</div>
+                <div class="text-muted">Books</div>
+                <small class="text-success">@Model.AvailableBooks available</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@Model.TotalUsers</div>
+                <div class="text-muted">Users</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-6">@Model.PendingReservations</div>
+                <div class="text-muted">Pending reservations</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-center h-100 @(Model.OpenReports > 0 ? "border-danger" : "")">
+            <div class="card-body">
+                <div class="display-6 @(Model.OpenReports > 0 ? "text-danger" : "")">@Model.OpenReports</div>
+                <div class="text-muted">Open reports</div>
+            </div>
+        </div>
+    </div>
+</div>
