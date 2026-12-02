@@ -1,0 +1,35 @@
+﻿@model BookSwap.ViewModels.ReportFormViewModel
+
+@{
+    ViewData["Title"] = "Report listing";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="mb-3">Report listing</h1>
+        <p class="text-muted">
+            You are reporting <strong>@Model.BookTitle</strong>.
+            Use this form for fake offers, wrong information or inappropriate content.
+        </p>
+
+        <form asp-action="Create" method="post">
+            <input type="hidden" asp-for="BookId" />
+            <input type="hidden" asp-for="BookTitle" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Reason" class="form-label"></label>
+                <textarea asp-for="Reason" class="form-control" rows="4" maxlength="500"></textarea>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-danger">Send report</button>
+            <a asp-controller="Books" asp-action="Details" asp-route-id="@Model.BookId" class="btn btn-outline-secondary">Back</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
