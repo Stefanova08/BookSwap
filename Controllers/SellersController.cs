@@ -5,6 +5,7 @@ using BookSwap.Services;
 using BookSwap.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookSwap.Controllers
 {
@@ -46,6 +47,31 @@ namespace BookSwap.Controllers
             };
 
             return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Review(ReviewFormViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = "Please choose a rating between 1 and 5 (comment up to 500 characters).";
+                return RedirectToAction(nameof(Profile), new { id = model.SellerId });
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            try
+            {
+                await _reviewService.CreateAsync(model.SellerId, userId, model.Rating, model.Comment);
+                TempData["Success"] = "Thank you for your review!";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Profile), new { id = model.SellerId });
         }
     }
 }

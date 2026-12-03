@@ -61,6 +61,8 @@
                                     @if (r.Status == ReservationStatus.Accepted && r.Book.Seller != null)
                                     {
                                         <a href="mailto:@r.Book.Seller.Email">@r.Book.Seller.Email</a>
+                                        <br />
+                                        <a asp-controller="Sellers" asp-action="Profile" asp-route-id="@r.Book.SellerId" class="small">Rate seller</a>
                                     }
                                     else
                                     {

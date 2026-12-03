@@ -20,8 +20,33 @@
     }
 </div>
 
-@* REVIEW FORM PLACEHOLDER *@
-
+@if (Model.CanReview)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Rate this seller</h5>
+            <form asp-action="Review" method="post">
+                <input type="hidden" name="SellerId" value="@Model.SellerId" />
+                <div class="mb-3">
+                    <label for="Rating" class="form-label">Rating</label>
+                    <select id="Rating" name="Rating" class="form-select" style="max-width: 200px;" required>
+                        <option value="">Choose...</option>
+                        <option value="5">★★★★★ (5)</option>
+                        <option value="4">★★★★☆ (4)</option>
+                        <option value="3">★★★☆☆ (3)</option>
+                        <option value="2">★★☆☆☆ (2)</option>
+                        <option value="1">★☆☆☆☆ (1)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="Comment" class="form-label">Comment (optional)</label>
+                    <textarea id="Comment" name="Comment" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit review</button>
+            </form>
+        </div>
+    </div>
+}
 <h3 class="mb-3">Books by @Model.DisplayName</h3>
 @if (!Model.Books.Any())
 {
