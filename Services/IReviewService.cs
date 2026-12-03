@@ -11,5 +11,7 @@ namespace BookSwap.Services
         Task<IEnumerable<Review>> GetForSellerAsync(string sellerId);
 
         Task<double?> GetAverageRatingAsync(string sellerId);
+
+        Task<string> DeleteAsync(int reviewId, string userId, bool isAdmin);
     }
 }

@@ -1,8 +1,11 @@
 ﻿@model BookSwap.ViewModels.SellerProfileViewModel
 @using BookSwap.Infrastructure
+@using System.Security.Claims
 
 @{
     ViewData["Title"] = Model.DisplayName;
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdmin = User.IsInRole(RoleSeeder.AdminRole);
 }
 
 <div class="mb-4">
@@ -81,6 +84,14 @@ else
                 @if (!string.IsNullOrEmpty(review.Comment))
                 {
                     <p class="mb-0 mt-1">@review.Comment</p>
+                }
+
+                @if (review.ReviewerId == currentUserId || isAdmin)
+                {
+                    <form asp-action="DeleteReview" asp-route-id="@review.Id" method="post" class="mt-2"
+                          onsubmit="return confirm('Delete this review?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
                 }
             </div>
         }

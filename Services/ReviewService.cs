@@ -47,6 +47,24 @@ namespace BookSwap.Services
             await _context.SaveChangesAsync();
         }
 
+        public async Task<string> DeleteAsync(int reviewId, string userId, bool isAdmin)
+        {
+            var review = await _context.Reviews.FindAsync(reviewId)
+                ?? throw new ArgumentException($"Review with id {reviewId} does not exist.", nameof(reviewId));
+
+            if (review.ReviewerId != userId && !isAdmin)
+            {
+                throw new UnauthorizedAccessException("You can only delete your own reviews.");
+            }
+
+            var sellerId = review.SellerId;
+
+            _context.Reviews.Remove(review);
+            await _context.SaveChangesAsync();
+
+            return sellerId;
+        }
+
         public async Task<bool> CanReviewAsync(string sellerId, string reviewerId)
         {
             return sellerId != reviewerId

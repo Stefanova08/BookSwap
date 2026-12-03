@@ -73,5 +73,27 @@ namespace BookSwap.Controllers
 
             return RedirectToAction(nameof(Profile), new { id = model.SellerId });
         }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> DeleteReview(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            try
+            {
+                var sellerId = await _reviewService.DeleteAsync(id, userId, User.IsInRole(RoleSeeder.AdminRole));
+                TempData["Success"] = "The review was deleted.";
+                return RedirectToAction(nameof(Profile), new { id = sellerId });
+            }
+            catch (ArgumentException)
+            {
+                return NotFound();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
+        }
     }
 }
