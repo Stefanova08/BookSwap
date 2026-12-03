@@ -78,5 +78,15 @@ namespace BookSwap.Services
                 .Take(count)
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<Book>> GetBySellerAsync(string sellerId)
+        {
+            return await _context.Books
+                .Where(b => b.SellerId == sellerId)
+                .Include(b => b.Category)
+                .Include(b => b.City)
+                .OrderByDescending(b => b.CreatedOn)
+                .ToListAsync();
+        }
     }
 }

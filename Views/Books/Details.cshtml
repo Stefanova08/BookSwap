@@ -1,6 +1,7 @@
 ﻿@model Book
 @using System.Security.Claims
 @using BookSwap.Infrastructure
+
 @{
     ViewData["Title"] = Model.Title;
 
@@ -33,6 +34,14 @@
 
             <dt class="col-sm-3">City</dt>
             <dd class="col-sm-9">@Model.City.Name</dd>
+
+            @if (Model.Seller != null)
+            {
+                <dt class="col-sm-3">Seller</dt>
+                <dd class="col-sm-9">
+                    <a asp-controller="Sellers" asp-action="Profile" asp-route-id="@Model.SellerId">@Model.Seller.GetDisplayName()</a>
+                </dd>
+            }
 
             <dt class="col-sm-3">Description</dt>
             <dd class="col-sm-9">@Model.Description</dd>

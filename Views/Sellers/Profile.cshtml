@@ -1,0 +1,63 @@
+﻿@model BookSwap.ViewModels.SellerProfileViewModel
+@using BookSwap.Infrastructure
+
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+
+<div class="mb-4">
+    <h1 class="mb-1">@Model.DisplayName</h1>
+    @if (Model.AverageRating.HasValue)
+    {
+        <div class="fs-5">
+            <partial name="_StarRating" model="Model.AverageRating.Value" />
+            <span class="text-muted ms-1">@Model.AverageRating.Value.ToString("0.0") (@Model.Reviews.Count() reviews)</span>
+        </div>
+    }
+    else
+    {
+        <div class="text-muted">No reviews yet</div>
+    }
+</div>
+
+@* REVIEW FORM PLACEHOLDER *@
+
+<h3 class="mb-3">Books by @Model.DisplayName</h3>
+@if (!Model.Books.Any())
+{
+    <p class="text-muted">This seller has no books listed.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-5">
+        @foreach (var book in Model.Books)
+        {
+            <partial name="_BookCard" model="book" />
+        }
+    </div>
+}
+
+<h3 class="mb-3">Reviews</h3>
+@if (!Model.Reviews.Any())
+{
+    <p class="text-muted">There are no reviews for this seller yet.</p>
+}
+else
+{
+    <div class="list-group mb-4">
+        @foreach (var review in Model.Reviews)
+        {
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <strong>@review.Reviewer.GetDisplayName()</strong>
+                    <small class="text-muted">@review.CreatedOn.ToString("dd.MM.yyyy")</small>
+                </div>
+                <partial name="_StarRating" model="(double)review.Rating" />
+                @if (!string.IsNullOrEmpty(review.Comment))
+                {
+                    <p class="mb-0 mt-1">@review.Comment</p>
+                }
+            </div>
+        }
+    </div>
+}

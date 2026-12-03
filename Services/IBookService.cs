@@ -11,8 +11,11 @@ namespace BookSwap.Services
         Task DeleteAsync(int id);
 
         Task<IEnumerable<Category>> GetCategoriesAsync();
+
         Task<IEnumerable<City>> GetCitiesAsync();
 
         Task<IEnumerable<Book>> GetLatestAsync(int count);
+
+        Task<IEnumerable<Book>> GetBySellerAsync(string sellerId);
     }
 }

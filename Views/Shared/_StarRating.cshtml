@@ -1,0 +1,12 @@
+﻿@model double
+
+@{
+    var rounded = (int)Math.Round(Model);
+}
+
+<span class="text-warning" title="@Model.ToString("0.0") out of 5">
+    @for (var i = 1; i <= 5; i++)
+    {
+        @(i <= rounded ? "★" : "☆")
+    }
+</span>
