@@ -1,0 +1,68 @@
+﻿@model IEnumerable<BookSwap.ViewModels.UserListItemViewModel>
+
+@{
+    ViewData["Title"] = "Users";
+    var currentUserId = ViewBag.CurrentUserId as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Users</h1>
+    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to dashboard</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Books</th>
+                <th>Role</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-area="" asp-controller="Sellers" asp-action="Profile" asp-route-id="@user.Id">@user.DisplayName</a>
+                    </td>
+                    <td>@user.Email</td>
+                    <td>@user.BooksCount</td>
+                    <td>
+                        @if (user.IsAdmin)
+                        {
+                            <span class="badge bg-danger">Administrator</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">User</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        @if (user.Id != currentUserId)
+                        {
+                            <form asp-action="SetAdmin" asp-route-id="@user.Id" asp-route-makeAdmin="@(!user.IsAdmin)"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure?');">
+                                @if (user.IsAdmin)
+                                {
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Remove admin</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Make admin</button>
+                                }
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">(you)</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

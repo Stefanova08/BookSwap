@@ -19,12 +19,15 @@
         </a>
     </div>
     <div class="col">
-        <div class="card text-center h-100">
+        <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card text-center h-100 shadow-sm">
             <div class="card-body">
                 <div class="display-6">@Model.TotalUsers</div>
                 <div class="text-muted">Users</div>
+                    <small class="text-primary">Manage →</small>
             </div>
         </div>
+        </a>
     </div>
     <div class="col">
         <div class="card text-center h-100">
