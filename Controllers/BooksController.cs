@@ -36,6 +36,12 @@ namespace BookSwap.Controllers
             return View(book);
         }
 
+        public async Task<IActionResult> Mine()
+        {
+            var books = await _bookService.GetBySellerAsync(GetUserId()!);
+            return View(books);
+        }
+
         [HttpGet]
         public async Task<IActionResult> Create()
         {
