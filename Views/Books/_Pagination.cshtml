@@ -1,0 +1,26 @@
+﻿@model BookSwap.ViewModels.BooksIndexViewModel
+
+@if (Model.Result.TotalPages > 1)
+{
+    <nav aria-label="Books pages" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Result.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-action="Index"
+                   asp-all-route-data="Model.Query.ToRouteValues(Model.Result.Page - 1)">Previous</a>
+            </li>
+
+            @for (var i = 1; i <= Model.Result.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.Result.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-all-route-data="Model.Query.ToRouteValues(i)">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.Result.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-action="Index"
+                   asp-all-route-data="Model.Query.ToRouteValues(Model.Result.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

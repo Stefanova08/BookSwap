@@ -12,17 +12,34 @@ namespace BookSwap.Controllers
     public class BooksController : Controller
     {
         private readonly IBookService _bookService;
+        private readonly IFavoriteService _favoriteService;
 
-        public BooksController(IBookService bookService)
+        public BooksController(IBookService bookService, IFavoriteService favoriteService)
         {
             _bookService = bookService;
+            _favoriteService = favoriteService;
         }
 
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(BookQueryViewModel query)
         {
-            var books = await _bookService.GetAllAsync();
-            return View(books);
+            if (!ModelState.IsValid)
+            {
+                // Ignore invalid price values instead of showing an error page
+                query.MinPrice = null;
+                query.MaxPrice = null;
+            }
+
+            var model = new BooksIndexViewModel
+            {
+                Query = query,
+                Result = await _bookService.SearchAsync(query),
+                Categories = await _bookService.GetCategoriesAsync(),
+                Cities = await _bookService.GetCitiesAsync()
+            };
+
+            ViewBag.FavoriteIds = await GetFavoriteIdsAsync();
+            return View(model);
         }
 
         [AllowAnonymous]
@@ -33,6 +50,8 @@ namespace BookSwap.Controllers
             {
                 return NotFound();
             }
+
+            ViewBag.FavoriteIds = await GetFavoriteIdsAsync();
             return View(book);
         }
 
@@ -74,7 +93,8 @@ namespace BookSwap.Controllers
             };
 
             await _bookService.AddAsync(book);
-            return RedirectToAction(nameof(Index));
+            TempData["Success"] = "Your book was listed successfully.";
+            return RedirectToAction(nameof(Details), new { id = book.Id });
         }
 
         [HttpGet]
@@ -138,6 +158,7 @@ namespace BookSwap.Controllers
             book.CityId = model.CityId;
 
             await _bookService.UpdateAsync(book);
+            TempData["Success"] = "The book was updated.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -174,7 +195,8 @@ namespace BookSwap.Controllers
             }
 
             await _bookService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
+            TempData["Success"] = "The book was deleted.";
+            return RedirectToAction(nameof(Mine));
         }
 
         private string? GetUserId()
@@ -185,6 +207,17 @@ namespace BookSwap.Controllers
         private bool CanManage(Book book)
         {
             return book.SellerId == GetUserId() || User.IsInRole(RoleSeeder.AdminRole);
+        }
+
+        private async Task<HashSet<int>> GetFavoriteIdsAsync()
+        {
+            var userId = GetUserId();
+            if (userId == null)
+            {
+                return new HashSet<int>();
+            }
+
+            return await _favoriteService.GetFavoriteBookIdsAsync(userId);
         }
 
         private async Task LoadDropdownsAsync(BookFormViewModel model)
