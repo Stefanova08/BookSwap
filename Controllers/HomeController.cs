@@ -27,6 +27,17 @@ namespace BookSwap.Controllers
             return View();
         }
 
+        [Route("Home/StatusCode/{code:int}")]
+        public IActionResult HttpStatusCodeHandler(int code)
+        {
+            if (code == 404)
+            {
+                return View("NotFound");
+            }
+
+            return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
