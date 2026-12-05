@@ -1,6 +1,8 @@
 ﻿using BookSwap.Data;
 using BookSwap.Models;
 using Microsoft.EntityFrameworkCore;
+using BookSwap.Infrastructure;
+using BookSwap.ViewModels;
 
 namespace BookSwap.Services
 {
@@ -87,6 +89,68 @@ namespace BookSwap.Services
                 .Include(b => b.City)
                 .OrderByDescending(b => b.CreatedOn)
                 .ToListAsync();
+        }
+
+        public async Task<PagedResult<Book>> SearchAsync(BookQueryViewModel query)
+        {
+            var books = _context.Books
+                .Include(b => b.Category)
+                .Include(b => b.City)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(query.Search))
+            {
+                var term = query.Search.Trim();
+                books = books.Where(b => b.Title.Contains(term) || b.Author.Contains(term));
+            }
+
+            if (query.CategoryId.HasValue)
+            {
+                books = books.Where(b => b.CategoryId == query.CategoryId.Value);
+            }
+
+            if (query.CityId.HasValue)
+            {
+                books = books.Where(b => b.CityId == query.CityId.Value);
+            }
+
+            if (query.Condition.HasValue)
+            {
+                books = books.Where(b => b.Condition == query.Condition.Value);
+            }
+
+            if (query.MinPrice.HasValue)
+            {
+                books = books.Where(b => b.Price >= query.MinPrice.Value);
+            }
+
+            if (query.MaxPrice.HasValue)
+            {
+                books = books.Where(b => b.Price <= query.MaxPrice.Value);
+            }
+
+            if (query.OnlyAvailable)
+            {
+                books = books.Where(b => b.Status == BookStatus.Available);
+            }
+
+            books = query.Sort switch
+            {
+                BookSorting.PriceAsc => books.OrderBy(b => b.Price),
+                BookSorting.PriceDesc => books.OrderByDescending(b => b.Price),
+                BookSorting.Title => books.OrderBy(b => b.Title),
+                _ => books.OrderByDescending(b => b.CreatedOn)
+            };
+
+            var totalCount = await books.CountAsync();
+            var page = Math.Max(1, query.Page);
+
+            var items = await books
+                .Skip((page - 1) * BookQueryViewModel.PageSize)
+                .Take(BookQueryViewModel.PageSize)
+                .ToListAsync();
+
+            return new PagedResult<Book>(items, totalCount, page, BookQueryViewModel.PageSize);
         }
     }
 }

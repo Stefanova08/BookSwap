@@ -1,4 +1,6 @@
 ﻿using BookSwap.Models;
+using BookSwap.Infrastructure;
+using BookSwap.ViewModels;
 
 namespace BookSwap.Services
 {
@@ -17,5 +19,7 @@ namespace BookSwap.Services
         Task<IEnumerable<Book>> GetLatestAsync(int count);
 
         Task<IEnumerable<Book>> GetBySellerAsync(string sellerId);
+
+        Task<PagedResult<Book>> SearchAsync(BookQueryViewModel query);
     }
 }
