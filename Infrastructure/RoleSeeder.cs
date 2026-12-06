@@ -32,6 +32,8 @@ namespace BookSwap.Infrastructure
                 {
                     UserName = AdminEmail,
                     Email = AdminEmail,
+                    FirstName = "BookSwap",
+                    LastName = "Admin",
                     EmailConfirmed = true
                 };
 
@@ -46,6 +48,14 @@ namespace BookSwap.Infrastructure
             if (!await userManager.IsInRoleAsync(admin, AdminRole))
             {
                 await userManager.AddToRoleAsync(admin, AdminRole);
+            }
+
+            foreach (var user in userManager.Users.ToList())
+            {
+                if (!await userManager.IsInRoleAsync(user, UserRole))
+                {
+                    await userManager.AddToRoleAsync(user, UserRole);
+                }
             }
         }
     }
