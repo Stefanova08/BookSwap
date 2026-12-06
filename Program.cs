@@ -69,5 +69,6 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 await RoleSeeder.SeedAsync(app.Services);
+await DemoDataSeeder.SeedAsync(app.Services);
 
 app.Run();
