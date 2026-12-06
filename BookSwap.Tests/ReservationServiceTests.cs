@@ -6,10 +6,10 @@ using NUnit.Framework;
 namespace BookSwap.Tests
 {
     [TestFixture]
-    public class ReviewServiceTests
+    public class ReservationServiceTests
     {
         private ApplicationDbContext _context = null!;
-        private ReviewService _service = null!;
+        private ReservationService _service = null!;
         private TestData _data = null!;
 
         [SetUp]
@@ -17,7 +17,7 @@ namespace BookSwap.Tests
         {
             _context = TestDb.CreateContext();
             _data = await TestDb.SeedAsync(_context);
-            _service = new ReviewService(_context);
+            _service = new ReservationService(_context);
         }
 
         [TearDown]
@@ -26,156 +26,140 @@ namespace BookSwap.Tests
             _context.Dispose();
         }
 
-        private async Task AddAcceptedReservationAsync(Book book, ApplicationUser buyer)
+        private async Task<Reservation> CreatePendingReservationAsync()
         {
-            _context.Reservations.Add(new Reservation
-            {
-                BookId = book.Id,
-                BuyerId = buyer.Id,
-                Status = ReservationStatus.Accepted,
-                CreatedOn = DateTime.Now
-            });
-            await _context.SaveChangesAsync();
+            await _service.CreateAsync(_data.Hobbit.Id, _data.Buyer.Id, "I can pick it up tomorrow.");
+            return _context.Reservations.Single();
         }
 
         [Test]
-        public async Task CreateAsync_BuyerWithAcceptedReservation_CreatesReview()
+        public async Task CreateAsync_ValidRequest_CreatesPendingReservationAndReservesBook()
         {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
+            var reservation = await CreatePendingReservationAsync();
 
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 5, "  Great seller!  ");
-
-            var review = _context.Reviews.Single();
-            Assert.That(review.Rating, Is.EqualTo(5));
-            Assert.That(review.Comment, Is.EqualTo("Great seller!"));
-        }
-
-        [TestCase(0)]
-        [TestCase(6)]
-        public async Task CreateAsync_InvalidRating_ThrowsInvalidOperationException(int rating)
-        {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-
-            Assert.ThrowsAsync<InvalidOperationException>(
-                () => _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, rating, null));
+            Assert.That(reservation.Status, Is.EqualTo(ReservationStatus.Pending));
+            Assert.That(reservation.BuyerId, Is.EqualTo(_data.Buyer.Id));
+            Assert.That(reservation.Message, Is.EqualTo("I can pick it up tomorrow."));
+            Assert.That(_data.Hobbit.Status, Is.EqualTo(BookStatus.Reserved));
         }
 
         [Test]
-        public void CreateAsync_ReviewYourself_ThrowsInvalidOperationException()
+        public async Task CreateAsync_EmptyMessage_SavesNullMessage()
+        {
+            await _service.CreateAsync(_data.Hobbit.Id, _data.Buyer.Id, "   ");
+
+            Assert.That(_context.Reservations.Single().Message, Is.Null);
+        }
+
+        [Test]
+        public void CreateAsync_OwnBook_ThrowsInvalidOperationException()
         {
             Assert.ThrowsAsync<InvalidOperationException>(
-                () => _service.CreateAsync(_data.Seller.Id, _data.Seller.Id, 5, null));
+                () => _service.CreateAsync(_data.Hobbit.Id, _data.Seller.Id, null));
         }
 
         [Test]
-        public void CreateAsync_WithoutPurchase_ThrowsInvalidOperationException()
+        public void CreateAsync_BookNotAvailable_ThrowsInvalidOperationException()
         {
             Assert.ThrowsAsync<InvalidOperationException>(
-                () => _service.CreateAsync(_data.Seller.Id, _data.Other.Id, 5, null));
+                () => _service.CreateAsync(_data.Dune.Id, _data.Buyer.Id, null));
         }
 
         [Test]
-        public async Task CreateAsync_SecondReviewForSameSeller_ThrowsInvalidOperationException()
+        public void CreateAsync_MissingBook_ThrowsArgumentException()
         {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 5, null);
-
-            Assert.ThrowsAsync<InvalidOperationException>(
-                () => _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 4, null));
+            Assert.ThrowsAsync<ArgumentException>(
+                () => _service.CreateAsync(9999, _data.Buyer.Id, null));
         }
 
         [Test]
-        public async Task CanReviewAsync_BuyerWithPurchase_ReturnsTrue()
+        public async Task GetByBuyerAsync_ReturnsOnlyReservationsOfThatBuyer()
         {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
+            await CreatePendingReservationAsync();
 
-            Assert.That(await _service.CanReviewAsync(_data.Seller.Id, _data.Buyer.Id), Is.True);
+            var buyerReservations = await _service.GetByBuyerAsync(_data.Buyer.Id);
+            var otherReservations = await _service.GetByBuyerAsync(_data.Other.Id);
+
+            Assert.That(buyerReservations.Single().Book.Title, Is.EqualTo("The Hobbit"));
+            Assert.That(otherReservations, Is.Empty);
         }
 
         [Test]
-        public async Task CanReviewAsync_UserWithoutPurchase_ReturnsFalse()
+        public async Task GetForSellerAsync_ReturnsReservationsForSellersBooks()
         {
-            Assert.That(await _service.CanReviewAsync(_data.Seller.Id, _data.Other.Id), Is.False);
-        }
-
-        [Test]
-        public async Task CanReviewAsync_AlreadyReviewed_ReturnsFalse()
-        {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 5, null);
-
-            Assert.That(await _service.CanReviewAsync(_data.Seller.Id, _data.Buyer.Id), Is.False);
-        }
-
-        [Test]
-        public async Task GetForSellerAsync_ReturnsReviewsWithReviewer()
-        {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 4, null);
+            await CreatePendingReservationAsync();
 
             var result = await _service.GetForSellerAsync(_data.Seller.Id);
 
-            Assert.That(result.Single().Reviewer.Email, Is.EqualTo("buyer@test.bg"));
+            Assert.That(result.Single().Buyer.Email, Is.EqualTo("buyer@test.bg"));
         }
 
         [Test]
-        public async Task GetAverageRatingAsync_NoReviews_ReturnsNull()
+        public async Task AcceptAsync_ByOwner_AcceptsReservationAndMarksBookSold()
         {
-            Assert.That(await _service.GetAverageRatingAsync(_data.Seller.Id), Is.Null);
+            var reservation = await CreatePendingReservationAsync();
+
+            await _service.AcceptAsync(reservation.Id, _data.Seller.Id);
+
+            Assert.That(reservation.Status, Is.EqualTo(ReservationStatus.Accepted));
+            Assert.That(_data.Hobbit.Status, Is.EqualTo(BookStatus.Sold));
         }
 
         [Test]
-        public async Task GetAverageRatingAsync_TwoReviews_ReturnsAverage()
+        public async Task AcceptAsync_NotOwner_ThrowsUnauthorizedAccessException()
         {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await AddAcceptedReservationAsync(_data.Cosmos, _data.Other);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 5, null);
-            await _service.CreateAsync(_data.Seller.Id, _data.Other.Id, 4, null);
-
-            Assert.That(await _service.GetAverageRatingAsync(_data.Seller.Id), Is.EqualTo(4.5));
-        }
-
-        [Test]
-        public async Task DeleteAsync_ByAuthor_RemovesReviewAndReturnsSellerId()
-        {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 5, null);
-            var reviewId = _context.Reviews.Single().Id;
-
-            var sellerId = await _service.DeleteAsync(reviewId, _data.Buyer.Id, isAdmin: false);
-
-            Assert.That(sellerId, Is.EqualTo(_data.Seller.Id));
-            Assert.That(_context.Reviews, Is.Empty);
-        }
-
-        [Test]
-        public async Task DeleteAsync_ByAdmin_RemovesReview()
-        {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 1, null);
-            var reviewId = _context.Reviews.Single().Id;
-
-            await _service.DeleteAsync(reviewId, _data.Other.Id, isAdmin: true);
-
-            Assert.That(_context.Reviews, Is.Empty);
-        }
-
-        [Test]
-        public async Task DeleteAsync_ByOtherUser_ThrowsUnauthorizedAccessException()
-        {
-            await AddAcceptedReservationAsync(_data.Hobbit, _data.Buyer);
-            await _service.CreateAsync(_data.Seller.Id, _data.Buyer.Id, 5, null);
-            var reviewId = _context.Reviews.Single().Id;
+            var reservation = await CreatePendingReservationAsync();
 
             Assert.ThrowsAsync<UnauthorizedAccessException>(
-                () => _service.DeleteAsync(reviewId, _data.Other.Id, isAdmin: false));
+                () => _service.AcceptAsync(reservation.Id, _data.Other.Id));
         }
 
         [Test]
-        public void DeleteAsync_MissingReview_ThrowsArgumentException()
+        public async Task AcceptAsync_AlreadyProcessed_ThrowsInvalidOperationException()
+        {
+            var reservation = await CreatePendingReservationAsync();
+            await _service.RejectAsync(reservation.Id, _data.Seller.Id);
+
+            Assert.ThrowsAsync<InvalidOperationException>(
+                () => _service.AcceptAsync(reservation.Id, _data.Seller.Id));
+        }
+
+        [Test]
+        public void AcceptAsync_MissingReservation_ThrowsArgumentException()
         {
             Assert.ThrowsAsync<ArgumentException>(
-                () => _service.DeleteAsync(9999, _data.Buyer.Id, isAdmin: true));
+                () => _service.AcceptAsync(9999, _data.Seller.Id));
+        }
+
+        [Test]
+        public async Task RejectAsync_ByOwner_RejectsReservationAndMakesBookAvailable()
+        {
+            var reservation = await CreatePendingReservationAsync();
+
+            await _service.RejectAsync(reservation.Id, _data.Seller.Id);
+
+            Assert.That(reservation.Status, Is.EqualTo(ReservationStatus.Rejected));
+            Assert.That(_data.Hobbit.Status, Is.EqualTo(BookStatus.Available));
+        }
+
+        [Test]
+        public async Task CancelAsync_ByBuyer_CancelsReservationAndMakesBookAvailable()
+        {
+            var reservation = await CreatePendingReservationAsync();
+
+            await _service.CancelAsync(reservation.Id, _data.Buyer.Id);
+
+            Assert.That(reservation.Status, Is.EqualTo(ReservationStatus.Cancelled));
+            Assert.That(_data.Hobbit.Status, Is.EqualTo(BookStatus.Available));
+        }
+
+        [Test]
+        public async Task CancelAsync_NotBuyer_ThrowsUnauthorizedAccessException()
+        {
+            var reservation = await CreatePendingReservationAsync();
+
+            Assert.ThrowsAsync<UnauthorizedAccessException>(
+                () => _service.CancelAsync(reservation.Id, _data.Other.Id));
         }
     }
 }
